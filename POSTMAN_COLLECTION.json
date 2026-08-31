@@ -1,0 +1,309 @@
+{
+  "info": {
+    "name": "MERN CRM API",
+    "description": "CRM & Sales Lead Management System - local API collection. Login first; tokens are saved to collection variables automatically.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "token", "value": "" },
+    { "key": "managerToken", "value": "" },
+    { "key": "repToken", "value": "" },
+    { "key": "leadId", "value": "" },
+    { "key": "dealId", "value": "" },
+    { "key": "contactId", "value": "" },
+    { "key": "userId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const data = pm.response.json();",
+                  "pm.collectionVariables.set('token', data.token);",
+                  "pm.test('login ok', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@crm.test\",\n  \"password\": \"Password123!\"\n}" }
+          }
+        },
+        {
+          "name": "Login (Sales Manager)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["const data = pm.response.json();", "pm.collectionVariables.set('managerToken', data.token);"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"manager@crm.test\",\n  \"password\": \"Password123!\"\n}" }
+          }
+        },
+        {
+          "name": "Login (Sales Rep)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["const data = pm.response.json();", "pm.collectionVariables.set('repToken', data.token);"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"rep@crm.test\",\n  \"password\": \"Password123!\"\n}" }
+          }
+        },
+        { "name": "Get Me", "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] }, "method": "GET", "url": "{{baseUrl}}/auth/me" } },
+        {
+          "name": "Change Password",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/change-password",
+            "body": { "mode": "raw", "raw": "{\n  \"currentPassword\": \"Password123!\",\n  \"newPassword\": \"NewPass123!\"\n}" }
+          }
+        },
+        {
+          "name": "Update Profile",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/profile",
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Admin User\",\n  \"phone\": \"+1-555-0000\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Users (Admin)",
+      "item": [
+        {
+          "name": "List Users",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["const data = pm.response.json();", "if (data.items.length) pm.collectionVariables.set('userId', data.items[0].id);"]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
+            "method": "GET",
+            "url": "{{baseUrl}}/users?page=1&limit=50"
+          }
+        },
+        {
+          "name": "Create User",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/users",
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"New Sales Rep\",\n  \"email\": \"newrep@crm.test\",\n  \"password\": \"Password123!\",\n  \"role\": \"Sales Representative\",\n  \"jobTitle\": \"Account Executive\"\n}" }
+          }
+        },
+        { "name": "Deactivate User", "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] }, "method": "PATCH", "url": "{{baseUrl}}/users/{{userId}}/deactivate" } },
+        { "name": "Activate User", "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] }, "method": "PATCH", "url": "{{baseUrl}}/users/{{userId}}/activate" } }
+      ]
+    },
+    {
+      "name": "Contacts",
+      "item": [
+        { "name": "List (search/sort/paginate)", "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] }, "method": "GET", "url": "{{baseUrl}}/contacts?page=1&limit=10&sortBy=name&order=asc&archived=false" } },
+        {
+          "name": "Create Contact",
+          "event": [
+            {
+              "listen": "test",
+              "script": { "exec": ["const data = pm.response.json();", "if (data.contact) pm.collectionVariables.set('contactId', data.contact._id);"] }
+            }
+          ],
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/contacts",
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Jane Doe\",\n  \"email\": \"jane.doe@example.com\",\n  \"phone\": \"+1-555-0300\",\n  \"jobTitle\": \"CTO\"\n}" }
+          }
+        },
+        { "name": "Get Contact", "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] }, "method": "GET", "url": "{{baseUrl}}/contacts/{{contactId}}" } },
+        { "name": "Update Contact", "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] }, "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "url": "{{baseUrl}}/contacts/{{contactId}}", "body": { "mode": "raw", "raw": "{\n  \"phone\": \"+1-555-9999\"\n}" } } },
+        { "name": "Archive Contact", "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] }, "method": "PATCH", "url": "{{baseUrl}}/contacts/{{contactId}}/archive" } },
+        { "name": "Restore Contact", "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] }, "method": "PATCH", "url": "{{baseUrl}}/contacts/{{contactId}}/restore" } },
+        { "name": "Duplicate Email (expect 400)", "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] }, "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "url": "{{baseUrl}}/contacts", "body": { "mode": "raw", "raw": "{\n  \"name\": \"Dup\",\n  \"email\": \"jane.doe@example.com\"\n}" } } }
+      ]
+    },
+    {
+      "name": "Companies",
+      "item": [
+        { "name": "List", "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] }, "method": "GET", "url": "{{baseUrl}}/companies?page=1&limit=10" } },
+        {
+          "name": "Create",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/companies",
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Example Corp\",\n  \"industry\": \"Technology\",\n  \"website\": \"https://example.com\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Leads",
+      "item": [
+        {
+          "name": "List (filters)",
+          "event": [
+            {
+              "listen": "test",
+              "script": { "exec": ["const data = pm.response.json();", "if (data.items.length) pm.collectionVariables.set('leadId', data.items[0]._id);"] }
+            }
+          ],
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
+            "method": "GET",
+            "url": "{{baseUrl}}/leads?page=1&limit=10&status=&priority=&source="
+          }
+        },
+        {
+          "name": "Create Lead",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/leads",
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Prospect One\",\n  \"company\": \"Example Corp\",\n  \"email\": \"prospect@example.com\",\n  \"source\": \"Website\",\n  \"interest\": \"CRM Starter\",\n  \"estimatedValue\": 5000,\n  \"priority\": \"High\"\n}" }
+          }
+        },
+        { "name": "Get Lead", "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] }, "method": "GET", "url": "{{baseUrl}}/leads/{{leadId}}" } },
+        { "name": "Update Lead", "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] }, "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "url": "{{baseUrl}}/leads/{{leadId}}", "body": { "mode": "raw", "raw": "{\n  \"status\": \"Qualified\"\n}" } } },
+        {
+          "name": "Reassign Lead (Manager)",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{managerToken}}" }] },
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/leads/{{leadId}}/assign",
+            "body": { "mode": "raw", "raw": "{\n  \"assignedTo\": \"{{userId}}\"\n}" }
+          }
+        },
+        { "name": "Convert Lead", "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] }, "method": "POST", "url": "{{baseUrl}}/leads/{{leadId}}/convert" } },
+        { "name": "Rep Access Check (own leads only)", "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{repToken}}" }] }, "method": "GET", "url": "{{baseUrl}}/leads?page=1&limit=50" } }
+      ]
+    },
+    {
+      "name": "Deals",
+      "item": [
+        {
+          "name": "List (filters)",
+          "event": [
+            {
+              "listen": "test",
+              "script": { "exec": ["const data = pm.response.json();", "if (data.items.length) pm.collectionVariables.set('dealId', data.items[0]._id);"] }
+            }
+          ],
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
+            "method": "GET",
+            "url": "{{baseUrl}}/deals?page=1&limit=50&stage="
+          }
+        },
+        {
+          "name": "Create Deal",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/deals",
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Example Corp Deal\",\n  \"value\": 12000,\n  \"expectedCloseDate\": \"2026-12-31\",\n  \"products\": [\"CRM Starter\"]\n}" }
+          }
+        },
+        { "name": "Change Stage to Won", "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] }, "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }], "url": "{{baseUrl}}/deals/{{dealId}}/stage", "body": { "mode": "raw", "raw": "{\n  \"stage\": \"Won\"\n}" } } },
+        { "name": "Lost without reason (expect 400)", "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] }, "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }], "url": "{{baseUrl}}/deals/{{dealId}}/stage", "body": { "mode": "raw", "raw": "{\n  \"stage\": \"Lost\"\n}" } } },
+        { "name": "Lost with reason", "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] }, "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }], "url": "{{baseUrl}}/deals/{{dealId}}/stage", "body": { "mode": "raw", "raw": "{\n  \"stage\": \"Lost\",\n  \"lostReason\": \"Budget cut\"\n}" } } }
+      ]
+    },
+    {
+      "name": "Activities",
+      "item": [
+        { "name": "Follow-up Buckets", "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] }, "method": "GET", "url": "{{baseUrl}}/activities/follow-ups" } },
+        { "name": "Timeline for Lead", "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] }, "method": "GET", "url": "{{baseUrl}}/activities/timeline?relatedModel=Lead&relatedId={{leadId}}" } },
+        {
+          "name": "Create Activity",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/activities",
+            "body": { "mode": "raw", "raw": "{\n  \"type\": \"Call\",\n  \"subject\": \"Follow-up call\",\n  \"dateTime\": \"2026-09-01T10:00:00Z\",\n  \"relatedModel\": \"Lead\",\n  \"relatedId\": \"{{leadId}}\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Attachments",
+      "item": [
+        {
+          "name": "Upload",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
+            "method": "POST",
+            "url": "{{baseUrl}}/attachments",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "file", "type": "file", "src": [] },
+                { "key": "relatedModel", "value": "Lead", "type": "text" },
+                { "key": "relatedId", "value": "{{leadId}}", "type": "text" }
+              ]
+            }
+          }
+        },
+        { "name": "List for Lead", "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] }, "method": "GET", "url": "{{baseUrl}}/attachments?relatedModel=Lead&relatedId={{leadId}}" } },
+        { "name": "Download", "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] }, "method": "GET", "url": "{{baseUrl}}/attachments/ATTACHMENT_ID/download" } }
+      ]
+    },
+    {
+      "name": "Notifications",
+      "item": [
+        { "name": "My Notifications", "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{repToken}}" }] }, "method": "GET", "url": "{{baseUrl}}/notifications" } },
+        { "name": "Mark All Read", "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{repToken}}" }] }, "method": "PATCH", "url": "{{baseUrl}}/notifications/read-all" } }
+      ]
+    },
+    {
+      "name": "Dashboard & Reports",
+      "item": [
+        { "name": "Dashboard", "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] }, "method": "GET", "url": "{{baseUrl}}/dashboard" } },
+        { "name": "Reports (date range + user)", "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] }, "method": "GET", "url": "{{baseUrl}}/reports?from=2026-01-01&to=2026-12-31&userId=" } },
+        { "name": "Global Search", "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] }, "method": "GET", "url": "{{baseUrl}}/search?q=globex" } }
+      ]
+    }
+
+
+
+  ]
+}

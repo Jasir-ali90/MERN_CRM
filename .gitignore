@@ -1,0 +1,17 @@
+# Log files
+*.log
+
+# Local MongoDB data
+backend/data/
+
+# Uploaded files
+backend/uploads/
+
+# Dependencies
+node_modules/
+
+# Builds
+frontend/build/
+
+# Environment files with real secrets
+.env
