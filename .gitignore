@@ -15,3 +15,5 @@ frontend/build/
 
 # Environment files with real secrets
 .env
+
+atlas-credentials.env
